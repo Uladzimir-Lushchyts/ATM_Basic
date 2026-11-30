@@ -22,6 +22,10 @@ class Film(Base):
     def __repr__(self):
         return f"id={self.id}, title={self.title}, director={self.director}, year={self.release_year}"
 
+    @classmethod
+    def get_updatable_fields(cls):
+        return ["title", "director", "release_year"]
+
 
 def films_commit(operation: DBOperation, session: Session):
     try:
@@ -73,13 +77,17 @@ def query_by_title(session: Session, title: str):
 def update_film(session: Session, film: Film, **fields):
 
     try:
+        unknown_columns = sorted(fields.keys() - film.get_updatable_fields())
+
+        if unknown_columns:
+            raise ValueError(
+                f"Unknown film field(s): {', '.join(unknown_columns)}. The record hasn't been updated"
+            )
 
         for name, value in fields.items():
-            if name not in ("title", "director", "release_year"):
-                raise ValueError(f"ValueError. Unknown film field: {name}")
             setattr(film, name, value)
 
-            films_commit(DBOperation.UPDATE, session)
+        films_commit(DBOperation.UPDATE, session)
 
     except DBError as e:
         logger.error(f"Error updating film {film} with {fields}: {e}")
