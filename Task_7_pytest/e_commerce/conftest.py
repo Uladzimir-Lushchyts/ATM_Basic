@@ -38,3 +38,11 @@ def pytest_exception_interact(node, call, report):
     print(f"Report: {report}")
 
     return False
+
+def pytest_runtest_setup(item):
+    """Triggers before each test execution"""
+    print(f"Running Test: {item.name}")
+    print(f"Fixtures: {item.fixturenames}")
+    callspec = getattr(item, "callspec", None)
+    if callspec:
+        print(f"Parameters: {callspec.params}")
