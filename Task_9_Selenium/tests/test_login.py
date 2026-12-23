@@ -41,7 +41,7 @@ class TestLogin:
         ("locked_out_user", "secret_sauce",
          "Epic sadface: Sorry, this user has been locked out.")
     ])
-    def test_user_cannot_login_with_empty_password(self, driver_init, username, password, error_message):
+    def test_user_cannot_login_with_invalid_creds(self, driver_init, username, password, error_message):
         login_page = LoginPage(driver_init)
 
         login_page.login(username, password)
